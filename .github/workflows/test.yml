@@ -1,0 +1,18 @@
+name: Test formula
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: macos-latest
+    env:
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+    steps:
+      - uses: actions/checkout@v6
+      - run: brew tap corygabrielsen/model2primes "$GITHUB_WORKSPACE"
+      - run: brew install --build-from-source corygabrielsen/model2primes/model2primes
+      - run: brew test corygabrielsen/model2primes/model2primes
+      - run: brew audit --strict corygabrielsen/model2primes/model2primes
