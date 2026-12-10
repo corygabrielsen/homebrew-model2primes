@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: false
 
 jobs:
   test:
@@ -12,6 +17,8 @@ jobs:
       HOMEBREW_NO_INSTALL_CLEANUP: 1
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
       - run: brew tap corygabrielsen/model2primes "$GITHUB_WORKSPACE"
       - run: brew install --build-from-source corygabrielsen/model2primes/model2primes
       - run: brew test corygabrielsen/model2primes/model2primes

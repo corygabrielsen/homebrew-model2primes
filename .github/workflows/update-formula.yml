@@ -1,0 +1,38 @@
+name: Update formula
+
+on:
+  repository_dispatch:
+    types: [formula-update]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version (e.g. 0.2.0)"
+        required: true
+      sha256:
+        description: "SHA-256 of the v<version> source tarball"
+        required: true
+
+concurrency:
+  group: formula-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Update formula
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.event.client_payload.version || inputs.version }}
+          SHA256: ${{ github.event.client_payload.sha256 || inputs.sha256 }}
+        run: scripts/update-formula.sh "$VERSION" "$SHA256"
+
+  # Commits made with github.token don't trigger push workflows, so test explicitly.
+  test:
+    needs: update
+    uses: ./.github/workflows/test.yml
+    with:
+      ref: master
